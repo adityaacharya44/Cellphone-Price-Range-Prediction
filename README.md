@@ -1,147 +1,89 @@
 # Cell Phone Price Range Prediction
 
-A multiclass machine-learning project that predicts a mobile phone's **price range** from its hardware and connectivity specifications.
+## About the Project
 
-## Project objective
+I built this project to predict the price category of a mobile phone using its technical specifications. The goal is to understand how features such as RAM, battery power, internal memory, camera quality, and connectivity relate to the phone's price range.
 
-Predict the `price_range` class from mobile specifications such as battery capacity, RAM, internal memory, processor cores, screen dimensions, camera specifications, and connectivity features.
+This is a **multiclass classification** problem. The model predicts one of four categories rather than an exact selling price.
 
-The target labels in the supplied project brief are:
-
-| Label | Meaning |
+| Price Range | Category |
 |---:|---|
 | 0 | Low cost |
 | 1 | Medium cost |
 | 2 | High cost |
 | 3 | Very high cost |
 
-This is a **classification** task, not an exact-price regression task.
-
-## Repository structure
-
-```text
-.
-├── data/
-│   └── datasets_11167_15520_train.csv
-├── notebooks/
-│   └── Cellphone_Price_Range_ML_Project.ipynb
-├── .gitignore
-├── .gitattributes
-├── requirements.txt
-└── README.md
-```
-
-## Notebook workflow
-
-The notebook is organized as an end-to-end workflow:
-
-1. Load the dataset and inspect its shape, columns, types, missing values, duplicates, and summary statistics.
-2. Clean and validate the data.
-3. Perform EDA:
-   - Target class distribution
-   - Feature distributions
-   - Boxplots and IQR-based outlier inspection
-   - Feature relationships by price class
-   - Correlation heatmap and strongest correlated feature pairs
-   - Pairwise plots for highly price-associated features
-4. Create a stratified train/test split.
-5. Train and compare five classifiers:
-   - Logistic Regression
-   - K-Nearest Neighbors
-   - Support Vector Machine (RBF)
-   - Random Forest
-   - Extra Trees
-6. Tune hyperparameters with stratified cross-validation.
-7. Compare baseline and tuned model metrics.
-8. Select a model using cross-validation weighted F1.
-9. Evaluate the selected model on the held-out test set.
-10. Review confusion matrix, classification report, permutation feature importance, and business implications.
-
-The test split is held out from model fitting and hyperparameter search. Run the notebook from top to bottom to generate the actual metrics and charts for your environment.
-
 ## Dataset
 
-The notebook expects the CSV at:
+The dataset contains mobile phone specifications and a `price_range` target column.
 
-```text
-data/datasets_11167_15520_train.csv
-```
+Some of the features included are:
 
-If you move the CSV, update `DATA_PATH` in the notebook accordingly.
+- Battery power
+- Bluetooth and dual SIM availability
+- 3G and 4G support
+- Clock speed and number of processor cores
+- Front and primary camera megapixels
+- Internal memory and RAM
+- Pixel resolution (height and width)
+- Screen dimensions
+- Mobile weight
+- Talk time
+- Touchscreen and Wi-Fi availability
 
-The dataset contains labeled examples and the `price_range` target. The provided file is a training dataset; the notebook creates a stratified holdout from it to estimate performance on unseen rows. This is not a separate external production dataset.
+## Exploratory Data Analysis
 
-## Setup
+I explored the dataset to understand its structure, feature distributions, and relationships with the target variable.
 
-### 1. Clone the repository
+The analysis includes:
 
-```bash
-git clone https://github.com/<your-username>/<your-repository>.git
-cd <your-repository>
-```
+- Dataset shape, data types, summary statistics, and missing-value checks
+- Duplicate-record checks
+- Price-range class distribution
+- Feature histograms and boxplots
+- Outlier inspection using the IQR method
+- Feature comparisons across price categories
+- Correlation heatmap and highly correlated feature pairs
+- Pairwise visualizations of selected features
 
-### 2. Create and activate a virtual environment
+The correlation and feature-importance analysis helps identify which specifications are most useful for distinguishing between price categories. Correlation indicates association, not causation.
 
-**Windows (PowerShell):**
+## Machine Learning Models
 
-```powershell
-py -m venv .venv
-.venv\Scripts\Activate.ps1
-```
+I compared five classification algorithms:
 
-**macOS / Linux:**
+1. Logistic Regression
+2. K-Nearest Neighbors (KNN)
+3. Support Vector Machine (SVM)
+4. Random Forest
+5. Extra Trees Classifier
 
-```bash
-python3 -m venv .venv
-source .venv/bin/activate
-```
+The notebook evaluates baseline models and then applies hyperparameter tuning using `GridSearchCV` with stratified cross-validation.
 
-### 3. Install dependencies
+## Model Evaluation
 
-```bash
-python -m pip install --upgrade pip
-pip install -r requirements.txt
-```
-
-### 4. Start Jupyter
-
-```bash
-jupyter notebook
-```
-
-Open `notebooks/Cellphone_Price_Range_ML_Project.ipynb` and select **Run All**.
-
-## Evaluation metrics
-
-The notebook reports:
+I compare the models using:
 
 - Accuracy
 - Weighted precision
 - Weighted recall
 - Weighted F1-score
-- Weighted one-vs-rest ROC-AUC (where probability estimates are available)
-- Confusion matrix
-- Per-class precision, recall, and F1-score
+- Weighted one-vs-rest ROC-AUC, where available
 
-Weighted metrics account for each class's support. The confusion matrix and per-class report should also be reviewed; accuracy alone can hide class-specific weaknesses.
+The selected model is evaluated on a stratified holdout test set that is kept separate from model training and hyperparameter tuning. Its performance is also examined using a classification report and confusion matrix.
 
-## Reproducibility
+## Feature Importance and Business Understanding
 
-- A fixed random seed is used for train/test splitting and cross-validation.
-- Preprocessing is performed inside scikit-learn pipelines to reduce data leakage.
-- Hyperparameter selection uses training data only.
-- Final test metrics are calculated after model selection.
+Feature importance is used to understand which mobile specifications have the greatest influence on the model's predictions. This can help when comparing phone configurations and understanding which hardware features are associated with different price segments.
 
-Exact results can vary with library versions or changes to the dataset. The notebook's executed output is the source of truth for the results from a particular run.
+The model predicts a price category only. It does not estimate an exact selling price, profit, or customer demand.
 
-## Business use and limitations
+## Project Files
 
-Feature importance can help identify which phone specifications are most influential in the trained model's predictions. These findings can inform product-segment planning and comparisons between proposed phone configurations.
+- `notebooks/Cellphone_Price_Range_ML_Project.ipynb` — data analysis, visualizations, model training, tuning, comparison, and evaluation.
+- `data/datasets_11167_15520_train.csv` — dataset used for the analysis.
+- `requirements.txt` — Python libraries used in the notebook.
 
-The model predicts a **price category**, not a recommended selling price, profit, or market demand. Before production use, validate it on recent independently collected market data, monitor class-wise performance and data drift, and review errors with product/pricing stakeholders.
+## Conclusion
 
-## Notes for publishing to GitHub
-
-- Review the dataset's source and redistribution terms before committing it to a public repository. If redistribution is not permitted, remove the CSV from the repository and document how to obtain it.
-- Do not commit virtual environments, credentials, local configuration, or large generated artifacts.
-- Add a license only after deciding which license you want to apply to your code and confirming you have rights to license all included material.
+This project brings together exploratory data analysis and supervised machine learning to study the relationship between mobile phone specifications and price categories. Comparing multiple algorithms and evaluating the selected model on unseen holdout data provides a basis for understanding how well phone price ranges can be classified from their specifications.
